@@ -5,8 +5,9 @@ const userSchema = new mongoose.Schema(
     name: { type: String, required: true },
     email: { type: String, required: true, unique: true, lowercase: true },
     passwordHash: { type: String, required: true, select: false },
-    // Signup always gets the lowest role. Staff roles come in Phase 3.
+    // Signup gets no property access. That comes only from a Membership.
     role: { type: String, enum: ['resident', 'manager', 'vendor'], default: 'resident' },
+    isAdmin: { type: Boolean, default: false },
     emailVerified: { type: Boolean, default: false },
   },
   { timestamps: true }

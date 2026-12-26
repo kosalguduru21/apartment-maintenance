@@ -4,6 +4,9 @@ import cors from 'cors';
 import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
 import authRoutes from './routes/auth.js';
+import propertyRoutes from './routes/properties.js';
+import invitationRoutes from './routes/invitations.js';
+import membershipRoutes from './routes/memberships.js';
 import { checkOrigin } from './middleware/auth.js';
 import { errorHandler } from './middleware/errors.js';
 
@@ -19,13 +22,16 @@ app.get('/api/health', (req, res) => {
 });
 
 app.use('/api/auth', authRoutes);
+app.use('/api/properties', propertyRoutes);
+app.use('/api/invitations', invitationRoutes);
+app.use('/api/memberships', membershipRoutes);
 app.use(errorHandler);
 
 try {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('MongoDB connected');
   const port = process.env.PORT || 5000;
-   app.listen(port, (error) => {
+  app.listen(port, (error) => {
     if (error) throw error;
     console.log(`Server running on http://localhost:${port}`);
   });
