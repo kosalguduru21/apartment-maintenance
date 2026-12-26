@@ -1,23 +1,34 @@
 import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
+import cookieParser from 'cookie-parser';
 import mongoose from 'mongoose';
+import authRoutes from './routes/auth.js';
+import { checkOrigin } from './middleware/auth.js';
+import { errorHandler } from './middleware/errors.js';
 
 const app = express();
 app.use(cors({ origin: process.env.CLIENT_URL, credentials: true }));
-app.use(express.json());
+app.use(express.json({ limit: '10kb' }));
+app.use(cookieParser());
+app.use(checkOrigin);
 
 app.get('/api/health', (req, res) => {
   const connected = mongoose.connection.readyState === 1;
   res.json({ server: 'ok', database: connected ? 'connected' : 'disconnected' });
 });
 
+app.use('/api/auth', authRoutes);
+app.use(errorHandler);
+
 try {
   await mongoose.connect(process.env.MONGODB_URI);
   console.log('MongoDB connected');
-  app.listen(process.env.PORT, () =>
-    console.log(`Server running on http://localhost:${process.env.PORT}`)
-  );
+  const port = process.env.PORT || 5000;
+   app.listen(port, (error) => {
+    if (error) throw error;
+    console.log(`Server running on http://localhost:${port}`);
+  });
 } catch (error) {
   console.error('Could not start:', error.message);
   process.exit(1);
