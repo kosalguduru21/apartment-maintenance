@@ -7,6 +7,9 @@ import authRoutes from './routes/auth.js';
 import propertyRoutes from './routes/properties.js';
 import invitationRoutes from './routes/invitations.js';
 import membershipRoutes from './routes/memberships.js';
+import communityRoutes from './routes/community.js';
+import workOrderRoutes from './routes/workOrders.js';
+import assignmentRoutes from './routes/assignments.js';
 import { checkOrigin } from './middleware/auth.js';
 import { errorHandler } from './middleware/errors.js';
 
@@ -21,10 +24,13 @@ app.get('/api/health', (req, res) => {
   res.json({ server: 'ok', database: connected ? 'connected' : 'disconnected' });
 });
 
+app.use('/api', communityRoutes);
 app.use('/api/auth', authRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/invitations', invitationRoutes);
 app.use('/api/memberships', membershipRoutes);
+app.use('/api/work-orders', workOrderRoutes);
+app.use('/api/assignments', assignmentRoutes);
 app.use(errorHandler);
 
 try {
