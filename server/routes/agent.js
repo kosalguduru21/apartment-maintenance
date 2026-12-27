@@ -2,11 +2,9 @@ import { Router } from 'express';
 import mongoose from 'mongoose';
 import { rateLimit } from 'express-rate-limit';
 import { ChatOllama } from '@langchain/ollama';
-import { tool } from '@langchain/core/tools';
 import { HumanMessage, SystemMessage, ToolMessage } from '@langchain/core/messages';
 import { z } from 'zod';
 import Proposal from '../models/Proposal.js';
-import ToolLog from '../models/ToolLog.js';
 import Membership from '../models/Membership.js';
 import Assignment from '../models/Assignment.js';
 import WorkOrder from '../models/WorkOrder.js';
@@ -14,7 +12,8 @@ import VisitSlot from '../models/VisitSlot.js';
 import User from '../models/User.js';
 import { requireAuth, requireCsrf } from '../middleware/auth.js';
 import { isManager } from '../services/access.js';
-import { openOrders, skilledVendors, planVisits, nextWeek } from '../services/scheduling.js';
+import { nextWeek } from '../services/scheduling.js';
+import { buildTools, runTool } from '../services/agentTools.js';
 import { moveOrder } from '../services/workflow.js';
 import { sendEmail } from '../services/email.js';
 import { HttpError } from '../services/errors.js';
@@ -54,23 +53,7 @@ router.post('/', requireCsrf, rateLimit({ windowMs: 60_000, limit: 5 }), async (
   let plan = null;
   const steps = [];
 
-  // The property comes from the permission check, never from the model
-  const own = (id) => {
-    if (id !== propertyId) throw new Error('That property is not allowed');
-  };
-  const tools = [
-    tool(async (input) => {
-      own(input.propertyId);
-      const { eligible, blocked } = await openOrders(propertyId);
-      return JSON.stringify({ orders: eligible.map(({ order }) => ({ orderId: order._id, jobType: order.category })), blocked });
-    }, { name: 'readOpenOrders', description: 'List open non-emergency jobs', schema: z.object({ propertyId: z.string() }) }),
-    tool(async ({ jobTypes }) => JSON.stringify(await skilledVendors(propertyId, jobTypes)),
-      { name: 'checkVendorSkills', description: 'Find approved vendors for job types', schema: z.object({ jobTypes: z.array(z.string()).max(10) }) }),
-    tool(async ({ orderIds, vendorIds }) => {
-      plan = await planVisits(propertyId, orderIds, vendorIds);
-      return JSON.stringify(plan);
-    }, { name: 'intersectAccessWindows', description: 'Find feasible visit times next week', schema: z.object({ orderIds: z.array(z.string()).max(20), vendorIds: z.array(z.string()).max(20) }) }),
-  ];
+  const tools = buildTools(propertyId, (found) => { plan = found; });
 
   try {
     const model = new ChatOllama({ model: 'qwen3:8b', baseUrl: 'http://127.0.0.1:11434', temperature: 0, think: false }).bindTools(tools);
@@ -84,21 +67,8 @@ router.post('/', requireCsrf, rateLimit({ windowMs: 60_000, limit: 5 }), async (
       messages.push(reply);
       if (!reply.tool_calls?.length) break;
       for (const call of reply.tool_calls.slice(0, 3)) {
-        const started = Date.now();
-        const log = { userId: req.user._id, propertyId, tool: call.name, input: call.args, status: 'ok' };
-        let output;
-        try {
-          const chosen = tools.find((t) => t.name === call.name);
-          if (!chosen) throw new Error('Unknown tool');
-          output = await chosen.invoke(call.args);
-        } catch (error) {
-          log.status = 'error';
-          log.error = error.message.slice(0, 200);
-          output = `Tool failed: ${log.error}`;
-        }
-        log.durationMs = Date.now() - started;
-        await ToolLog.create(log);
-        steps.push({ tool: log.tool, status: log.status, durationMs: log.durationMs });
+        const { output, step: done } = await runTool(tools, call, { userId: req.user._id, propertyId });
+        steps.push(done);
         messages.push(new ToolMessage({ content: output, tool_call_id: call.id ?? call.name }));
       }
       if (plan) break;
