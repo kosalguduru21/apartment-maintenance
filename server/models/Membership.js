@@ -7,6 +7,7 @@ const membershipSchema = new mongoose.Schema(
     propertyId: { type: id, ref: 'Property', required: true },
     unitId: { type: id, ref: 'Unit', default: null },
     role: { type: String, enum: ['resident', 'manager', 'vendor'], required: true },
+    skills: [String], // vendors only
     active: { type: Boolean, default: true },
   },
   { timestamps: true }

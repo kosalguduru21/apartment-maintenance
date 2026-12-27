@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import Auth from './Auth';
 import Chat from './Chat';
+import Schedule from './Schedule';
 import Detail from './Detail';
 import { Documents, Related } from './Documents';
 import { Invite, NewRequest, OrderList, VendorJobs } from './Requests';
@@ -52,6 +53,7 @@ export default function App() {
               <h2>Managing {m.propertyId.name}</h2>
               <Invite propertyId={m.propertyId._id} />
               <Documents propertyId={m.propertyId._id} />
+              <Schedule propertyId={m.propertyId._id} />
             </section>
           ))}
           {[...of('manager'), ...of('resident')].map((m) => <Chat key={'chat' + m._id} property={m.propertyId} />)}
