@@ -1,19 +1,58 @@
 import { useEffect, useState } from 'react';
+import { api } from './api';
+import Auth from './Auth';
+import Detail from './Detail';
+import { Invite, NewRequest, OrderList, VendorJobs } from './Requests';
 
 export default function App() {
-  const [status, setStatus] = useState('Checking...');
+  const [session, setSession] = useState(undefined);
+  const [openId, setOpenId] = useState(null);
 
-  useEffect(() => {
-    fetch('http://localhost:5000/api/health')
-      .then((res) => res.json())
-      .then((data) => setStatus(`Server: ${data.server}, Database: ${data.database}`))
-      .catch(() => setStatus('Cannot reach the server'));
-  }, []);
+  async function load() {
+    try {
+      const { user } = await api('/auth/me');
+      const { memberships } = await api('/memberships/mine');
+      setSession({ user, memberships });
+    } catch {
+      setSession(null);
+    }
+  }
+  useEffect(() => { load(); }, []);
+
+  if (session === undefined) return <main><p>Loading…</p></main>;
+  if (!session) return <Auth onLogin={load} />;
+
+  const { user, memberships } = session;
+  const of = (role) => memberships.filter((m) => m.role === role);
+  async function logout() {
+    await api('/auth/logout', 'POST').catch(() => {});
+    setOpenId(null);
+    setSession(null);
+  }
 
   return (
     <main>
-      <h1>Apartment Maintenance</h1>
-      <p>{status}</p>
+      <header>
+        <h1>Apartment Maintenance</h1>
+        <span>{user.name}</span>
+        <button onClick={logout}>Log out</button>
+      </header>
+      {openId ? (
+        <Detail id={openId} user={user} roles={memberships} back={() => setOpenId(null)} />
+      ) : (
+        <>
+          {memberships.length === 0 && <p>You have no property access yet. Ask your manager for an invitation.</p>}
+          {of('manager').map((m) => (
+            <section key={m._id}>
+              <h2>Managing {m.propertyId.name}</h2>
+              <Invite propertyId={m.propertyId._id} />
+            </section>
+          ))}
+          {of('resident').map((m) => <NewRequest key={m._id} home={m} open={setOpenId} />)}
+          {(of('manager').length > 0 || of('resident').length > 0) && <OrderList open={setOpenId} />}
+          {of('vendor').length > 0 && <VendorJobs open={setOpenId} />}
+        </>
+      )}
     </main>
   );
 }
