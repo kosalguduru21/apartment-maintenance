@@ -47,7 +47,7 @@ flowchart LR
 
 ## Models and performance
 - Chat and agent: `qwen3:8b`. Embeddings: `nomic-embed-text`, 768 dimensions.
-- Hardware: _add your processor, RAM and GPU_
+- Hardware: AMD Ryzen 5 8640HS, AMD Radeon 760M integrated graphics, 16 GB RAM (15.3 GB usable), Windows
 - Observed latency (qwen3:8b, 13 AI chat questions): median 7.7 s, range 7.0 to 26.6 s; the first question was slowest. Emergency replies (no AI): 0.3 to 0.5 s.
 ## Known limitations
 - Properties, units, notices, community details, approval limits and member removal have API routes but no screens.
