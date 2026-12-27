@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import Auth from './Auth';
 import Chat from './Chat';
+import { Field, Form } from './ui';
 import Schedule from './Schedule';
 import Detail from './Detail';
 import { Documents, Related } from './Documents';
@@ -40,6 +41,13 @@ export default function App() {
         <span>{user.name}</span>
         <button onClick={logout}>Log out</button>
       </header>
+      <details>
+        <summary>Change password</summary>
+        <Form button="Change password" onSend={async (v) => (await api('/auth/change-password', 'POST', v)).message}>
+          <Field label="Current password" name="currentPassword" type="password" />
+          <Field label="New password" name="newPassword" type="password" minLength={8} />
+        </Form>
+      </details>
       {openId ? (
         <>
           <Detail id={openId} user={user} roles={memberships} back={() => setOpenId(null)} />

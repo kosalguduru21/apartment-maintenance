@@ -1,0 +1,637 @@
+{
+ "info": {
+  "name": "Apartment Maintenance",
+  "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+ },
+ "variable": [
+  {
+   "key": "base",
+   "value": "http://localhost:5000/api"
+  },
+  {
+   "key": "csrf",
+   "value": ""
+  },
+  {
+   "key": "propertyId",
+   "value": ""
+  },
+  {
+   "key": "orderId",
+   "value": ""
+  },
+  {
+   "key": "assignmentId",
+   "value": ""
+  },
+  {
+   "key": "proposalId",
+   "value": ""
+  },
+  {
+   "key": "membershipId",
+   "value": ""
+  }
+ ],
+ "item": [
+  {
+   "name": "Auth",
+   "item": [
+    {
+     "name": "Register",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/auth/register",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"New User\",\n  \"email\": \"new@example.com\",\n  \"password\": \"TestPass123\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Verify email",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/auth/verify-email",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"token\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Login",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/auth/login",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"seed.manager@example.com\",\n  \"password\": \"DemoPass123\"\n}"
+      }
+     },
+     "event": [
+      {
+       "listen": "test",
+       "script": {
+        "exec": [
+         "const t = pm.response.json().csrfToken;",
+         "if (t) pm.collectionVariables.set('csrf', t);"
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "name": "Me",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/auth/me"
+     }
+    },
+    {
+     "name": "Forgot password",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/auth/forgot-password",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Reset password",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/auth/reset-password",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"token\": \"\",\n  \"password\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Change password",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/auth/change-password",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"currentPassword\": \"\",\n  \"newPassword\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Logout",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/auth/logout"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Public",
+   "item": [
+    {
+     "name": "Community info",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/community-info"
+     }
+    },
+    {
+     "name": "Notices",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/notices"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Property",
+   "item": [
+    {
+     "name": "Create property",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/properties",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"name\": \"\",\n  \"address\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Add unit",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/properties/{{propertyId}}/units",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"number\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Members",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/properties/{{propertyId}}/members"
+     }
+    },
+    {
+     "name": "Audit",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/properties/{{propertyId}}/audit"
+     }
+    },
+    {
+     "name": "Community details",
+     "request": {
+      "method": "PUT",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/properties/{{propertyId}}/info",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"officeHours\": \"Mon-Fri 9-5\",\n  \"contacts\": [],\n  \"emergencyContacts\": [\n    {\n      \"label\": \"Security\",\n      \"value\": \"000-000\"\n    }\n  ],\n  \"published\": true\n}"
+      }
+     }
+    },
+    {
+     "name": "Add notice",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/properties/{{propertyId}}/notices",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"title\": \"\",\n  \"body\": \"\",\n  \"public\": true\n}"
+      }
+     }
+    },
+    {
+     "name": "Invite",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/invitations",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"email\": \"\",\n  \"role\": \"vendor\",\n  \"propertyId\": \"{{propertyId}}\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Accept invitation",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/invitations/accept",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"token\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Remove member",
+     "request": {
+      "method": "DELETE",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/memberships/{{membershipId}}"
+     }
+    }
+   ]
+  },
+  {
+   "name": "Work orders",
+   "item": [
+    {
+     "name": "Create",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/work-orders",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"area\": \"shared\",\n  \"title\": \"\",\n  \"description\": \"\",\n  \"category\": \"plumbing\"\n}"
+      }
+     }
+    },
+    {
+     "name": "List",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/work-orders"
+     }
+    },
+    {
+     "name": "Details",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/work-orders/{{orderId}}"
+     }
+    },
+    {
+     "name": "Assign",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/work-orders/{{orderId}}/assignment",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"vendorUserId\": \"\",\n  \"estimateRequired\": true\n}"
+      }
+     }
+    },
+    {
+     "name": "Estimate decision",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/work-orders/{{orderId}}/estimate-decision",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"decision\": \"approve\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Vendor progress",
+     "request": {
+      "method": "PATCH",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/assignments/{{assignmentId}}/progress",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"action\": \"start\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Completion review",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/work-orders/{{orderId}}/completion-review",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"resolved\": true\n}"
+      }
+     }
+    },
+    {
+     "name": "Related",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/work-orders/{{orderId}}/related"
+     }
+    }
+   ]
+  },
+  {
+   "name": "AI",
+   "item": [
+    {
+     "name": "Chat",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/maintenance-chat",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"question\": \"\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Propose schedule",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/scheduling-agent",
+      "body": {
+       "mode": "raw",
+       "raw": "{\n  \"propertyId\": \"{{propertyId}}\",\n  \"request\": \"Arrange next week's non-emergency visits\"\n}"
+      }
+     }
+    },
+    {
+     "name": "Confirm schedule",
+     "request": {
+      "method": "POST",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       },
+       {
+        "key": "Content-Type",
+        "value": "application/json"
+       }
+      ],
+      "url": "{{base}}/scheduling-agent/{{proposalId}}/confirm",
+      "body": {
+       "mode": "raw",
+       "raw": "{}"
+      }
+     }
+    },
+    {
+     "name": "Documents",
+     "request": {
+      "method": "GET",
+      "header": [
+       {
+        "key": "X-CSRF-Token",
+        "value": "{{csrf}}"
+       }
+      ],
+      "url": "{{base}}/properties/{{propertyId}}/documents"
+     }
+    }
+   ]
+  }
+ ]
+}
