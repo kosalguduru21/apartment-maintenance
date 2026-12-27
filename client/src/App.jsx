@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
 import Auth from './Auth';
+import Chat from './Chat';
 import Detail from './Detail';
 import { Documents, Related } from './Documents';
 import { Invite, NewRequest, OrderList, VendorJobs } from './Requests';
@@ -53,6 +54,7 @@ export default function App() {
               <Documents propertyId={m.propertyId._id} />
             </section>
           ))}
+          {[...of('manager'), ...of('resident')].map((m) => <Chat key={'chat' + m._id} property={m.propertyId} />)}
           {of('resident').map((m) => <NewRequest key={m._id} home={m} open={setOpenId} />)}
           {(of('manager').length > 0 || of('resident').length > 0) && <OrderList open={setOpenId} />}
           {of('vendor').length > 0 && <VendorJobs open={setOpenId} />}

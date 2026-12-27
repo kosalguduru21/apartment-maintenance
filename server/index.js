@@ -12,6 +12,7 @@ import workOrderRoutes from './routes/workOrders.js';
 import assignmentRoutes from './routes/assignments.js';
 import documentRoutes from './routes/documents.js';
 import relatedRoutes from './routes/related.js';
+import chatRoutes from './routes/chat.js';
 import { checkOrigin } from './middleware/auth.js';
 import { errorHandler } from './middleware/errors.js';
 
@@ -35,6 +36,7 @@ app.use('/api/memberships', membershipRoutes);
 app.use('/api/work-orders', relatedRoutes);
 app.use('/api/work-orders', workOrderRoutes);
 app.use('/api/assignments', assignmentRoutes);
+app.use('/api/maintenance-chat', chatRoutes);
 app.use(errorHandler);
 
 try {
