@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { api } from './api';
 import Auth from './Auth';
 import Detail from './Detail';
+import { Documents, Related } from './Documents';
 import { Invite, NewRequest, OrderList, VendorJobs } from './Requests';
 
 export default function App() {
@@ -38,7 +39,10 @@ export default function App() {
         <button onClick={logout}>Log out</button>
       </header>
       {openId ? (
-        <Detail id={openId} user={user} roles={memberships} back={() => setOpenId(null)} />
+        <>
+          <Detail id={openId} user={user} roles={memberships} back={() => setOpenId(null)} />
+          {of('manager').length > 0 && <Related id={openId} />}
+        </>
       ) : (
         <>
           {memberships.length === 0 && <p>You have no property access yet. Ask your manager for an invitation.</p>}
@@ -46,6 +50,7 @@ export default function App() {
             <section key={m._id}>
               <h2>Managing {m.propertyId.name}</h2>
               <Invite propertyId={m.propertyId._id} />
+              <Documents propertyId={m.propertyId._id} />
             </section>
           ))}
           {of('resident').map((m) => <NewRequest key={m._id} home={m} open={setOpenId} />)}

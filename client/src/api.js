@@ -2,14 +2,15 @@ const BASE = 'http://localhost:5000/api';
 let csrf = '';
 
 export async function api(path, method = 'GET', body) {
+  const isFile = body instanceof FormData;
   const res = await fetch(BASE + path, {
     method,
     credentials: 'include',
     headers: {
-      ...(body && { 'Content-Type': 'application/json' }),
+      ...(body && !isFile && { 'Content-Type': 'application/json' }),
       ...(method !== 'GET' && { 'X-CSRF-Token': csrf }),
     },
-    body: body && JSON.stringify(body),
+    body: isFile ? body : body && JSON.stringify(body),
   }).catch(() => {
     throw new Error('Cannot reach the server. Check that it is running.');
   });

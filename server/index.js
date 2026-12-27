@@ -10,6 +10,8 @@ import membershipRoutes from './routes/memberships.js';
 import communityRoutes from './routes/community.js';
 import workOrderRoutes from './routes/workOrders.js';
 import assignmentRoutes from './routes/assignments.js';
+import documentRoutes from './routes/documents.js';
+import relatedRoutes from './routes/related.js';
 import { checkOrigin } from './middleware/auth.js';
 import { errorHandler } from './middleware/errors.js';
 
@@ -26,9 +28,11 @@ app.get('/api/health', (req, res) => {
 
 app.use('/api', communityRoutes);
 app.use('/api/auth', authRoutes);
+app.use('/api/properties', documentRoutes);
 app.use('/api/properties', propertyRoutes);
 app.use('/api/invitations', invitationRoutes);
 app.use('/api/memberships', membershipRoutes);
+app.use('/api/work-orders', relatedRoutes);
 app.use('/api/work-orders', workOrderRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use(errorHandler);
