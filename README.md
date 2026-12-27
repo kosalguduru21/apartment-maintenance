@@ -49,11 +49,11 @@ flowchart LR
 - Chat and agent: `qwen3:8b`. Embeddings: `nomic-embed-text`, 768 dimensions.
 - Hardware: AMD Ryzen 5 8640HS, AMD Radeon 760M integrated graphics, 16 GB RAM (15.3 GB usable), Windows
 - Observed latency (qwen3:8b, 13 AI chat questions): median 7.7 s, range 7.0 to 26.6 s; the first question was slowest. Emergency replies (no AI): 0.3 to 0.5 s.
+- Scheduling agent (4 cases): median 39.5 s, range 38.1 to 62.6 s; the first run was slowest.
 ## Known limitations
 - Properties, units, notices, community details, approval limits and member removal have API routes but no screens.
 - Completion evidence is written notes only. Scanned PDFs are not supported.
 - Agent visits are one hour. Shared areas assume weekdays 10:00 to 17:00, in the server's time zone.
 - Emergency detection in chat is a short keyword list and can miss wording.
-- The tool-error case is checked by hand, not by an automated test.
 - Rate limits are kept in memory. Built for local demonstration, not production.
 - The chat can add conclusions the policy does not state (seen in evaluation question 2), so answers should be checked against the cited source.
