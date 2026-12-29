@@ -6,6 +6,7 @@ const caseVectorSchema = new mongoose.Schema({
   propertyId: { type: id, required: true },
   embedding: [Number],
   model: String,
+  modelVersion: String,
 });
 
 export default mongoose.model('CaseVector', caseVectorSchema);

@@ -34,13 +34,14 @@ for (const [question, kind, word = '', followUp] of cases) {
   const started = Date.now();
   const { data } = await resident('/maintenance-chat', 'POST', { propertyId: home.propertyId._id, question });
   const answer = data.answer ?? data.message;
+  const expected = kind === 'source' ? 'Seed maintenance policy' : kind === 'none' ? 'no source' : 'emergency contacts';
   const passed =
-    kind === 'source' ? data.sources?.length > 0 && answer.toLowerCase().includes(word)
+    kind === 'source' ? data.sources?.some((s) => s.title === expected) && answer.toLowerCase().includes(word)
     : kind === 'none' ? answer.startsWith('There is not enough information')
     : answer.startsWith('This may be an emergency');
-  rows.push(`| ${question} | ${kind} | ${passed ? 'pass' : 'FAIL'} | ${Date.now() - started} | ${answer.replaceAll('\n', ' ')} |`);
+  rows.push(`| ${question} | ${kind} | ${expected} | ${passed ? 'pass' : 'FAIL'} | ${Date.now() - started} | ${answer.replaceAll('\n', ' ')} |`);
   console.log(passed ? 'pass' : 'FAIL', question);
   await new Promise((r) => setTimeout(r, 7000)); // stay under the rate limit
 }
-await writeFile('../evaluation-results.md', `| Question | Expected | Result | ms | Answer |\n|---|---|---|---|---|\n${rows.join('\n')}\n`);
+await writeFile('../evaluation-results.md', `| Question | Expected | Expected source | Result | ms | Answer |\n|---|---|---|---|---|---|\n${rows.join('\n')}\n`);
 await mongoose.disconnect();

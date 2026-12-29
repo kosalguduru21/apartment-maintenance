@@ -1,0 +1,13 @@
+main { max-width: 860px; }
+.panel { background: var(--card); border: 1px solid var(--line); border-radius: 10px; padding: 4px 20px 16px; margin: 20px 0; }
+.tabs { display: flex; flex-wrap: wrap; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 16px; }
+.tabs button { background: none; color: var(--ink); border-radius: 0; border-bottom: 3px solid transparent; }
+.tabs button[aria-selected='true'] { color: var(--pipe); border-bottom-color: var(--pipe); font-weight: 700; }
+.cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(120px, 1fr)); gap: 10px; }
+.card { display: grid; text-align: left; background: var(--paper); color: var(--ink); border: 2px solid var(--line); border-radius: 8px; }
+.card b { font-size: 1.8rem; color: var(--pipe); }
+.card[aria-pressed='true'] { border-color: var(--pipe); }
+.line { display: flex; flex-wrap: wrap; gap: 12px; align-items: center; padding: 8px 0; border-bottom: 1px solid var(--line); }
+.line > span:first-child { display: grid; margin-right: auto; }
+.chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.chips span { border: 1px solid var(--line); border-radius: 20px; padding: 4px 14px; font-weight: 600; }

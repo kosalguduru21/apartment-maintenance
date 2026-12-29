@@ -24,12 +24,13 @@ export function buildTools(propertyId, onPlan) {
 // Runs one tool call and logs it. A failure is reported as a failure.
 export async function runTool(tools, call, { userId, propertyId }) {
   const started = Date.now();
-  const log = { userId, propertyId, tool: call.name, input: call.args, status: 'ok' };
+  const log = { userId, propertyId, tool: call.name, status: 'ok' };
   let output;
   try {
     const chosen = tools.find((t) => t.name === call.name);
     if (!chosen) throw new Error('Unknown tool');
-    output = await chosen.invoke(call.args);
+    log.input = chosen.schema.parse(call.args); // only validated input is recorded
+    output = await chosen.invoke(log.input);
   } catch (error) {
     log.status = 'error';
     log.error = error.message.slice(0, 200);

@@ -21,7 +21,8 @@ export default function Detail({ id, user, roles, back }) {
       <button onClick={back}>Back</button>
       <h2>{order.title}</h2>
       <p>{order.description}</p>
-      <p><span className="pill">{words(order.status)}</span> Next: {nextStep}</p>
+      <Progress status={order.status} />
+      <p><span className="pill" data-status={order.status}>{words(order.status)}</span> Next: {nextStep}</p>
       {job && <p>Vendor: {job.vendorId?.name}{job.visit?.start && `. Visit: ${time(job.visit.start)}`}</p>}
       {job?.estimate?.amount && <p>Estimate: ₹{job.estimate.amount} ({job.estimate.status}). {job.estimate.notes}</p>}
       {job?.completionNotes && <p>Work done: {job.completionNotes}</p>}
@@ -95,5 +96,19 @@ function Assign({ order, reload }) {
         <option value="no">No</option>
       </Field>
     </Form>
+  );
+}
+
+const stages = ['submitted', 'assigned', 'scheduled', 'in_progress', 'completed', 'closed'];
+
+function Progress({ status }) {
+  if (status === 'reopened') return <p className="alert">Reopened: the manager will review it again.</p>;
+  const at = stages.indexOf(status === 'awaiting_approval' ? 'assigned' : status);
+  return (
+    <ol className="steps">
+      {stages.map((s, i) => (
+        <li key={s} className={i <= at ? 'done' : ''} aria-current={i === at ? 'step' : undefined}>{words(s)}</li>
+      ))}
+    </ol>
   );
 }

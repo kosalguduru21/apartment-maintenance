@@ -14,6 +14,7 @@ import documentRoutes from './routes/documents.js';
 import relatedRoutes from './routes/related.js';
 import chatRoutes from './routes/chat.js';
 import agentRoutes from './routes/agent.js';
+import approvalRoutes from './routes/approvals.js';
 import { checkOrigin } from './middleware/auth.js';
 import { errorHandler } from './middleware/errors.js';
 
@@ -39,6 +40,7 @@ app.use('/api/work-orders', workOrderRoutes);
 app.use('/api/assignments', assignmentRoutes);
 app.use('/api/maintenance-chat', chatRoutes);
 app.use('/api/scheduling-agent', agentRoutes);
+app.use('/api/approvals', approvalRoutes);
 app.use(errorHandler);
 
 try {

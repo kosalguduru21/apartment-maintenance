@@ -10,6 +10,7 @@ const chunkSchema = new mongoose.Schema({
   text: String,
   embedding: [Number],
   model: String,
+  modelVersion: String,
 });
 
 export default mongoose.model('Chunk', chunkSchema);

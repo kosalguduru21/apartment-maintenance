@@ -7,7 +7,7 @@ function Row({ order, open }) {
     <li className={order.urgency === 'emergency' ? 'urgent' : ''}>
       <button className="row" onClick={() => open(order._id)}>
         <strong>{order.title}</strong>
-        <span className="pill">{words(order.status)}</span>
+        <span className="pill" data-status={order.status}>{words(order.status)}</span>
       </button>
     </li>
   );
@@ -93,7 +93,7 @@ export function VendorJobs({ open }) {
             <button className="row" onClick={() => open(a.workOrderId._id)}>
               <strong>{a.workOrderId.title}</strong>
               <span>{a.visit?.start ? time(a.visit.start) : 'No visit yet'}</span>
-              <span className="pill">{words(a.workOrderId.status)}</span>
+              <span className="pill" data-status={a.workOrderId.status}>{words(a.workOrderId.status)}</span>
             </button>
           </li>
         ))}

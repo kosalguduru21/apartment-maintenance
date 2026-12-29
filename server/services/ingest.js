@@ -1,7 +1,7 @@
 import { extractText, getDocumentProxy } from 'unpdf';
 import Document from '../models/Document.js';
 import Chunk from '../models/Chunk.js';
-import { embedDocuments, MODEL } from './embeddings.js';
+import { embedDocuments, modelVersion, MODEL } from './embeddings.js';
 
 const split = (text, size = 800, overlap = 150) => {
   const clean = text.replace(/\s+/g, ' ').trim();
@@ -26,10 +26,11 @@ export async function processDocument(id) {
 
     const vectors = await embedDocuments(pieces.map((p) => p.text));
     if (!(await Document.exists({ _id: id }))) return; // deleted meanwhile
+    const installed = await modelVersion();
     await Chunk.deleteMany({ documentId: id }); // a retry never makes duplicates
     const { propertyId, audience, version, title } = doc;
     await Chunk.insertMany(
-      pieces.map((p, i) => ({ ...p, documentId: id, propertyId, audience, version, embedding: vectors[i], model: MODEL }))
+      pieces.map((p, i) => ({ ...p, documentId: id, propertyId, audience, version, embedding: vectors[i], model: MODEL, modelVersion: installed }))
     );
     await Document.updateOne({ _id: id }, { status: 'ready', error: '' });
 

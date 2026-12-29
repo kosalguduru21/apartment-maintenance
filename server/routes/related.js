@@ -3,7 +3,7 @@ import WorkOrder from '../models/WorkOrder.js';
 import CaseVector from '../models/CaseVector.js';
 import { requireAuth } from '../middleware/auth.js';
 import { isManager } from '../services/access.js';
-import { embedDocuments, embedQuery, MODEL } from '../services/embeddings.js';
+import { embedDocuments, embedQuery, modelVersion, MODEL } from '../services/embeddings.js';
 import { HttpError } from '../services/errors.js';
 import { objectId } from '../services/validation.js';
 
@@ -17,13 +17,14 @@ router.get('/:id/related', requireAuth, async (req, res) => {
   let hits;
   try {
     // Index any reports in this property that are not indexed yet
-    const done = await CaseVector.find({ propertyId, model: MODEL }).distinct('workOrderId');
+    const installed = await modelVersion();
+    const done = await CaseVector.find({ propertyId, model: MODEL, modelVersion: installed }).distinct('workOrderId');
     const missing = await WorkOrder.find({ propertyId, _id: { $nin: done } }).limit(100);
     if (missing.length) {
       const vectors = await embedDocuments(missing.map(textOf));
       await CaseVector.bulkWrite(
         missing.map((o, i) => ({
-          updateOne: { filter: { workOrderId: o._id }, update: { propertyId, embedding: vectors[i], model: MODEL }, upsert: true },
+          updateOne: { filter: { workOrderId: o._id }, update: { propertyId, embedding: vectors[i], model: MODEL, modelVersion: installed }, upsert: true },
         }))
       );
     }

@@ -57,3 +57,4 @@ flowchart LR
 - Emergency detection in chat is a short keyword list and can miss wording.
 - Rate limits are kept in memory. Built for local demonstration, not production.
 - The chat can add conclusions the policy does not state (seen in evaluation question 2), so answers should be checked against the cited source.
+- Creating properties and setting approval limits are done through the API, with no screens.
