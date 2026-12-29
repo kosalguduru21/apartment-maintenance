@@ -6,6 +6,7 @@ import { Field, Form } from './ui';
 import Detail from './Detail';
 import { Related } from './Documents';
 import Manage from './Manage';
+import Photos from './Photos';
 import Approvals from './Approvals';
 import Notices from './Notices';
 import { NewRequest, OrderList, VendorJobs } from './Requests';
@@ -53,6 +54,7 @@ export default function App() {
       {openId ? (
         <>
           <Detail id={openId} user={user} roles={memberships} back={() => setOpenId(null)} />
+          <Photos key={openId} id={openId} />
           {of('manager').length > 0 && <Related id={openId} />}
         </>
       ) : (

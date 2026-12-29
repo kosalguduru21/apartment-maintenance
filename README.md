@@ -51,8 +51,8 @@ flowchart LR
 - Observed latency (qwen3:8b, 13 AI chat questions): median 7.7 s, range 7.0 to 26.6 s; the first question was slowest. Emergency replies (no AI): 0.3 to 0.5 s.
 - Scheduling agent (4 cases): median 39.5 s, range 38.1 to 62.6 s; the first run was slowest.
 ## Known limitations
-- Properties, units, notices, community details, approval limits and member removal have API routes but no screens.
-- Completion evidence is written notes only. Scanned PDFs are not supported.
+- Creating properties and setting approval limits are done through the API, with no screens.
+- Completion evidence is written notes, with up to 3 optional photos per job. Scanned PDFs are not supported.
 - Agent visits are one hour. Shared areas assume weekdays 10:00 to 17:00, in the server's time zone.
 - Emergency detection in chat is a short keyword list and can miss wording.
 - Rate limits are kept in memory. Built for local demonstration, not production.
